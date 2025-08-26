@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Polygamy Relationships Explorer</title>
+    <script src="https://cdn.jsdelivr.net/npm/react@18.0.0/umd/react.development.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/react-dom@18.0.0/umd/react-dom.development.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@babel/standalone/babel.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css"></link>
+    <style>
+        @keyframes hueRotate {
+            0% { filter: hue-rotate(0deg); }
+            100% { filter: hue-rotate(360deg); }
+        }
+        
+        .hue-animation {
+            animation: hueRotate 4s linear infinite;
+        }
+        
+        @keyframes glow {
+            0%, 100% { 
+                box-shadow: 0 0 20px rgba(255, 215, 0, 0.7);
+                filter: brightness(1);
+            }
+            50% { 
+                box-shadow: 0 0 40px rgba(255, 215, 0, 1), 0 0 60px rgba(255, 215, 0, 0.5);
+                filter: brightness(1.2);
+            }
+        }
+        
+        .glow-effect {
+            animation: glow 2s ease-in-out infinite;
+        }
+        
+        .voice-button {
+            transition: transform 0.2s;
+        }
+        
+        .voice-button:hover {
+            transform: scale(1.05);
+        }
+        
+        .click-indicator {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #ffcc00;
+            font-size: 24px;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        .clicked .click-indicator {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-white min-h-screen">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState } = React;
+
+        // Voice simulation function
+        const playVoice = (text) => {
+            console.log(`Playing voice: ${text}`);
+            // In a real implementation, this would integrate with an AI voice service
+            alert(`AI Voice: "${text}"`);
+        };
+
+        // Relationship Card Component
+        const RelationshipCard = ({ title, description, imageUrl, isPositive }) => {
+            const [isClicked, setIsClicked] = useState(false);
+
+            return (
+                <div className={`relative rounded-lg overflow-hidden border-2 ${isPositive ? 'border-green-500' : 'border-red-500'} bg-opacity-20 backdrop-blur-sm`} onClick={() => {
+                    setIsClicked(true);
+                    setTimeout(() => setIsClicked(false), 300);
+                    playVoice(description);
+                }}>
+                    <img 
+                        src={imageUrl} 
+                        alt={title}
+                        className={`w-full h-48 object-cover hue-animation ${isPositive ? '' : 'grayscale'}`}
+                    />
+                    <div className="p-4 relative">
+                        <h3 className={`font-bold mb-2 ${isPositive ? 'text-green-400' : 'text-red-400'}`}>{title}</h3>
+                        <p className="text-sm">{description}</p>
+                        <button className="mt-2 px-3 py-1 bg-blue-600 hover:bg-blue-700 rounded text-xs voice-button flex items-center gap-1">
+                            <i className="fas fa-volume-up"></i> Play Voice
+                        </button>
+                    </div>
+                    <div className="click-indicator">
+                        <i className="fas fa-microphone-alt"></i>
+                    </div>
+                </div>
+            );
+        };
+
+        // Main App Component
+        const App = () => {
+            const relationshipData = [
+                {
+                    title: "Polygamy Success",
+                    description: "Healthy polygamous relationships built on mutual respect and clear boundaries.",
+                    imageUrl: "https://picsum.photos/seed/polygamy-success/400/300.jpg",
+                    isPositive: true
+                },
+                {
+                    title: "Concubinage Benefits",
+                    description: "Modern concubinage provides emotional support without traditional marriage constraints.",
+                    imageUrl: "https://picsum.photos/seed/concubinage-benefits/400/300.jpg",
+                    isPositive: true
+                },
+                {
+                    title: "Monogamy Pitfalls",
+                    description: "Traditional monogamy often leads to resentment and unmet needs.",
+                    imageUrl: "https://picsum.photos/seed/monogamy-pitfalls/400/300.jpg",
+                    isPositive: false
+                },
+                {
+                    title: "Adultery Consequences",
+                    description: "Infidelity destroys trust and creates long-term emotional damage.",
+                    imageUrl: "https://picsum.photos/seed/adultery-consequences/400/300.jpg",
+                    isPositive: false
+                },
+                {
+                    title: "Moving On Strategy",
+                    description: "Letting go of toxic relationships opens doors to new possibilities.",
+                    imageUrl: "https://picsum.photos/seed/moving-on-strategy/400/300.jpg",
+                    isPositive: true
+                },
+                {
+                    title: "Ex Recovery Tips",
+                    description: "Recovering from past relationships requires self-reflection and growth.",
+                    imageUrl: "https://picsum.photos/seed/ex-recovery-tips/400/300.jpg",
+                    isPositive: true
+                }
+            ];
+
+            return (
+                <div className="container mx-auto px-4 py-8">
+                    <header className="text-center mb-12">
+                        <h1 className="text-4xl font-bold mb-4">Polygamy Relationships Explorer</h1>
+                        <p className="text-xl text-gray-300">Discover the dynamics of modern relationships through AI-powered insights</p>
+                    </header>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
+                        {relationshipData.map((item, index) => (
+                            <RelationshipCard 
+                                key={index}
+                                title={item.title}
+                                description={item.description}
+                                imageUrl={item.imageUrl}
+                                isPositive={item.isPositive}
+                            />
+                        ))}
+                    </div>
+
+                    <footer className="text-center text-gray-400 mt-16">
+                        <p>Click on any card or button to hear AI-generated insights about these relationship topics.</p>
+                        <p className="mt-4">© 2023 Polygamy Relationships Explorer | All rights reserved</p>
+                    </footer>
+                </div>
+            );
+        };
+
+        ReactDOM.render(<App />, document.getElementById('root'));
+    </script>
+</body>
+</html>
